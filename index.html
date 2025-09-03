@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>ECR-RS 依恋关系经历问卷评分</title>
+<style>
+body { font-family: Arial, sans-serif; max-width: 900px; margin: 20px auto; line-height: 1.6; }
+h2 { color: #2c3e50; }
+fieldset { margin-bottom: 20px; padding: 15px; border-radius: 8px; border: 1px solid #ccc; }
+legend { font-weight: bold; }
+label { display: block; margin: 5px 0; }
+select { width: 60px; }
+button { padding: 10px 20px; font-size: 16px; }
+.result { margin-top: 20px; padding: 15px; border: 1px solid #2c3e50; border-radius: 8px; background: #ecf0f1; }
+</style>
+</head>
+<body>
+
+<h1>ECR-RS 中文版问卷</h1>
+
+<form id="ecrForm">
+
+<h2>与父母的依恋模式</h2>
+<fieldset>
+<legend>请根据“父母”关系回答以下问题（1=非常不同意，7=非常同意）</legend>
+<script>
+const parentItems = [
+"在需要时，向父母寻求帮助对我是有益的。",
+"我通常会和父母讨论我的问题和担忧。",
+"我会和父母谈论我的事情。",
+"我觉得依赖父母很容易。",
+"我不太愿意向父母敞开心扉。（反向计分）",
+"我不太愿意让父母知道我内心的感受。（反向计分）",
+"我常常担心父母并不真的在乎我。",
+"我常常担心父母不想和我在一起。",
+"我常常担心父母没有我对他们那么看重我。"
+];
+
+for(let i=0;i<parentItems.length;i++){
+  document.write('<label>'+ (i+1) + '. ' + parentItems[i] +
+  ' <select name="parent'+(i+1)+'">');
+  for(let j=1;j<=7;j++){document.write('<option value="'+j+'">'+j+'</option>');}
+  document.write('</select></label>');
+}
+</script>
+</fieldset>
+
+<h2>与朋友的依恋模式</h2>
+<fieldset>
+<legend>请根据“朋友”关系回答以下问题（1=非常不同意，7=非常同意）</legend>
+<script>
+const friendItems = [
+"在需要时，向朋友寻求帮助对我是有益的。",
+"我通常会和朋友讨论我的问题和担忧。",
+"我会和朋友谈论我的事情。",
+"我觉得依赖朋友很容易。",
+"我不太愿意向朋友敞开心扉。（反向计分）",
+"我不太愿意让朋友知道我内心的感受。（反向计分）",
+"我常常担心朋友并不真的在乎我。",
+"我常常担心朋友不想和我在一起。",
+"我常常担心朋友没有我对他们那么看重我。"
+];
+
+for(let i=0;i<friendItems.length;i++){
+  document.write('<label>'+ (i+1) + '. ' + friendItems[i] +
+  ' <select name="friend'+(i+1)+'">');
+  for(let j=1;j<=7;j++){document.write('<option value="'+j+'">'+j+'</option>');}
+  document.write('</select></label>');
+}
+</script>
+</fieldset>
+
+<button type="button" onclick="calculateScores()">提交评分</button>
+
+<div class="result" id="result"></div>
+
+<script>
+function calculateScores(){
+  const form = document.getElementById("ecrForm");
+  const resultDiv = document.getElementById("result");
+  
+  function calc(scores){
+    // 反向计分条目5、6
+    scores[4] = 8 - scores[4];
+    scores[5] = 8 - scores[5];
+    let avoid = scores.slice(0,6).reduce((a,b)=>a+b,0)/6;
+    let anx = scores.slice(6,9).reduce((a,b)=>a+b,0)/3;
+    let type = "";
+    if(avoid<4 && anx<4) type="安全依恋";
+    else if(avoid>=4 && anx<4) type="回避型依恋";
+    else if(avoid<4 && anx>=4) type="焦虑型依恋";
+    else type="矛盾/紊乱型依恋";
+    return {avoid:avoid.toFixed(2), anx:anx.toFixed(2), type:type};
+  }
+  
+  let parentScores = [];
+  for(let i=1;i<=9;i++){ parentScores.push(parseInt(form['parent'+i].value)); }
+  let friendScores = [];
+  for(let i=1;i<=9;i++){ friendScores.push(parseInt(form['friend'+i].value)); }
+  
+  let parentRes = calc(parentScores);
+  let friendRes = calc(friendScores);
+  
+  resultDiv.innerHTML = "<h3>父母版评分结果：</h3>" +
+                        "回避均分: " + parentRes.avoid + "<br>" +
+                        "焦虑均分: " + parentRes.anx + "<br>" +
+                        "依恋类型: " + parentRes.type +
+                        "<h3>朋友版评分结果：</h3>" +
+                        "回避均分: " + friendRes.avoid + "<br>" +
+                        "焦虑均分: " + friendRes.anx + "<br>" +
+                        "依恋类型: " + friendRes.type;
+}
+</script>
+
+</body>
+</html>
